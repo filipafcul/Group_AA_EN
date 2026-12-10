@@ -1,0 +1,28 @@
+Factors that affect the time a woodlice stays curled up.
+How do different factors affect the time a woodlice stays curled up?
+
+Group AA: Filipa Bento nº61969; Matilde Alves nº63486; Tiago Martins nº63489; Silvia Santos nº63488
+
+Data collection: 8 of November 2026
+
+ID, light, height, fall, vib0, viblow, vibhigh, touch
+
+ID: Identification number of each woodlouse (1 to 30); each animal was tested once in every test
+
+Light: prior light treatment for 20 hours. YES= transparent box (light), No= opaque box (no light). 15 animals per group. Binary explanatory variable.
+
+Height: drop height in cm (40,60,80,100,120), drawn with a random spinner. The same height was used for the pair of animals with and without light.
+
+Fall: Recovery time in seconds after the fall test, from the impact with the ground until the legs touch the ground again. Continuous explanatory variable.
+
+Vib0: Recovery time in seconds in the zero vibration (control). 0=immediate reaction and NA= no response. Categorical explanatory variable.
+
+Viblow: Recovery time in seconds after low vibration (box tapped gently until the animal rolled up), from fully rolled up until the legs touch the ground again. Categorical explanatory variable.
+
+Vibhigh: Recovery time in seconds after high vibration (box shaken until the animal rolled up), measured as in viblow. Categorical explanatory variable.
+
+Touch: Recovery time in seconds after touch (animal touched until it rolled up completely), from fully rolled up until the legs touch the ground again.
+
+All times in seconds, 120 = maximum observation time, NA= no data.
+
+30 observations (30 woodlice: 15 with light and 15 without light)
