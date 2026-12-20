@@ -1,0 +1,212 @@
+---
+title: 'Practical work: How different factors affect the time a woodlouse stays curled up?'
+subtitle: "Exploring how different external factors affect the latency time of woodlouse"
+author: "Group AA: Filipa Bento nº61969;  Matilde Alves nº63486; Silvia Santos nº63488; Tiago Martins nº63489"
+date: "`r format(Sys.Date(), '%d %B %Y')`"
+toc: true
+number-sections: true
+colorlinks: true
+format: 
+  html: 
+    code-fold: true
+    html-math-method: katex
+    self-contained: true
+  pdf: 
+    geometry: 
+      - top=30mm
+      - left=20mm
+  docx: default
+editor: visual
+csl: mee.csl
+bibliography: ENrefs.bib
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE)
+```
+
+# Introduction (3/20)
+
+The woodlice are small terrestrial crustaceans sensitive to light. For this project, we used the species *Armadillidium vulgare*, a very common species of woodlice. We decided on this species because they have the ability to curl into a ball as a defense mechanism [@tuf2022] that may be triggered by different kinds of stimuli. It is this defense mechanism that we chose as the focus of our experimental work. Based on literature previously found, we tested how different factors affected the ability of the woodlice to curl-up and their latency time (time they stay curled-up into a ball). One of the first variables that we defined was the presence of light, a factor that is extremely important for these animals, as they are photonegatives [@warburg1968], having their physiology totally adapted to dark places. From a population of 30 woodlice, we separated them into two groups of 15 individuals, where one group was exposed to darkness and the other exposed to light for a period of 20 hours. After this first step, we applied a group of a total 5 tests by using different stimuli that we already knew, based on literature, were good to trigger their defense mechanism and measured the time it took them to get out of that position. Through our project, we were able to obtain data about photonegative invertebrates that may be used to extrapolate to other invertebrates besides woodlice and allow us to gain an insight into their potential behaviour when exposed to lig
+
+ht and its response to various stimuli.
+
+## The question (1/20)
+
+Woodlice have a very noticeable anti-predatory protective behaviour, this animals curl up into a ball and stay motionless during a certain period of time. Having this context in mind, we come up with the following research question: How different factors affect the time a woodlice stays curled up?
+
+H0: Prior exposure to light does affect recovery time, in any of the stimuli tested (fall and touch).
+
+H0: Vibration intensity (low and high) does affect recovery time.
+
+H0: Drop height is related to recovery time.
+
+## The data (1/20)
+
+*Describe the variables collected, explaining clearly what they are*
+
+- Y response (continuous): Latency duration in seconds (from being fully curled up until their legs touch the soil again).
+
+- X1 explanatory (binary): Woodlice were exposed to light or to darkness (light or no light).
+
+- X2 explanatory (categorical): Vibrations (with 3 levels of intensity).
+
+- X3 explanatory (continuous): Fall simulation (falls with different randomly chosen heights).
+
+# Methods (3/20)
+
+Woodlice were collected from under randomly chosen rocks at several sites in the same region, to reduce the influence of a single population. Each individual represents a sampling unit (n=30). In preparation, the animals were randomly placed in a transparent box (light) or an opaque one (no light), 15 per box, where they remained for 20 hours. Tests took place under artificial light, the same for all animals. We first tested all the woodlice previously exposed to light and then those in the dark group. After testing, each animal was placed in a separate box, in order to not repeat the tests. Each animal underwent all tests once, in this order: fall, touch, low vibration and high vibration. In all tests, the stopwatch started once the animal was in conglobation and stopped when it placed its legs on the ground again, with a 120s limit. Fall test: based on a pilot test, five heights were defined (40,60,80,100,120 cm). For each pair of animals (one animal from the light group and one from the dark group), the drop height was chosen by spinning a random spinner with these five heights, the same value was used for both animals in the pair. The animal was dropped from the drawn height, measured with a tape measure. The stopwatch started with the impact. Touch test: the animal was placed unrolled on a surface and touched until it rolled up. Vibration test: the animal was placed in a box. In low vibration the box was tapped gently, and in high vibration, shaken. A zero vibration was also included as a control, in which the box was not touched. RStudio was used to apply the statistical analysis about the collected data and to produce this dynamic report.
+
+## Read the data in (1/20)
+
+```{r}
+library(readxl)
+data <- read_excel("Recolha de dados projeto EN.xlsx",na="NA", col_types = c("numeric", "text", "numeric","numeric", "numeric","numeric", "numeric", "numeric"))
+names(data)<-c("ID","light","height","fall","vib0","viblow", "vibhigh","touch")
+data$light<- factor(data$light, levels = c("NO","YES"))
+#View(data)
+str(data)
+```
+
+# Exploratory Data Analysis (4/20)
+
+```{r}
+#| fig-width: 8
+#| fig-height: 3.8
+par(mfrow = c(1, 2), mar = c(5, 4.5, 3.2, 2.5), cex = 0.9)
+#Plot Height vs Fall Time
+plot(jitter(data$height, amount=2),data$fall, main = "Height(cm) vs Fall Time(sec)", xlab="Drop height(cm)", ylab="Recovery time (sec)", pch=19, ylim = c(0,160),col = ifelse(data$light == "YES", "brown", "#6E8B3D") )
+abline(h=120, lty=2)
+axis(1, at = c(40, 60, 80, 100, 120))
+legend("topright", legend = c("No light", "Light"), pch=19, col = c("brown", "#6E8B3D"))
+
+#boxplot to compare Time after fall for animals with and without light
+boxplot(data$fall~data$light, names=c("No light", "Light"), xlab="Presence of Light", ylab="Recovery time (sec)", ylim=c(0,140), col=c("brown","#6E8B3D")) 
+abline(h=120, lty=2)
+par(mfrow = c(1, 1))
+```
+
+```{r}
+#| fig-width: 8
+#| fig-height: 3.8
+#boxplot for the thouch test
+boxplot(data$touch~data$light, xlab="Presence of Light",names=c("No light","Light"), ylab="Recovering time after touch (sec)", ylim=c(0,140), main="Touch test with and without light", col=c("brown","#6E8B3D"))
+abline(h=120, lty=2)
+```
+
+```{r}
+#| fig-width: 8
+#| fig-height: 3.8
+#boxplot to compare the 3 tests of vibration
+boxplot(data[,c("vib0", "viblow", "vibhigh")], names=c("Zero (control)", "Low","High"), ylab="Time (sec)", xlab="Vibration intensity (categorical)", main="Results of the 3 vibrations tests", ylim=c(0,160))
+abline(h=120, lty=2)
+```
+
+```{r}
+#| fig-width: 8
+#| fig-height: 3.8
+par(mfrow = c(1, 2), mar = c(5, 4.5, 3, 2), cex = 0.80)
+#Boxplot to show the % of animais that reached the 120sec limite
+testes<- c("fall","viblow","vibhigh","touch")
+semluz<-data[data$light=="NO",] #just animals without light
+comluz<-data[data$light=="YES",] #just animals with light
+
+percentagem<-function(x){
+  x<-na.omit(x) 
+  100*sum(x==120)/length(x)}
+erro_padrão<- function(x){
+  x<-na.omit(x) 
+  n<-length(x) 
+  p<-sum(x==120)/n 
+  100*sqrt(p*(1-p)/n)}
+media_sem<-sapply(testes, function(t) percentagem (semluz[[t]]))
+media_com<-sapply(testes, function(t) percentagem (comluz[[t]]))
+erro_sem<-sapply(testes, function(t) percentagem (semluz[[t]]))
+erro_com<-sapply(testes, function(t) percentagem (comluz[[t]]))
+medias<-rbind(media_sem,media_com)
+erros<-rbind(erro_sem,erro_com)
+
+b<-barplot(rbind(colMeans(semluz[,testes]==120, na.rm=TRUE)*100, colMeans(comluz[,testes]==120, na.rm = TRUE)*100), col=c("brown","#6E8B3D"), ylim=c(0,200),beside=TRUE, names.arg=c("Fall","Low vib","High vib","Touch"), xlab="Stimulus", ylab="Animals reaching 120 sec (%)")
+legend("topright", legend =c("No light","Light"), horiz=TRUE, fill = c("brown","#6E8B3D"))
+
+#geom_errobar
+arrows(b,pmax(medias-erros,0), b,medias + erros, angle=90, code=3, length=0.05)
+
+#Histogram of the response variables
+hist(unlist(data[,c("fall","viblow","vibhigh","touch")]), breaks = seq(0,120,10), xlab ="Recovery time (sec)", ylab="Number of observations", main="")
+par(mfrow = c(1, 1))
+```
+
+```{r}
+#Shapiro test to verify normality 
+shapiro.test(data$fall)
+shapiro.test(data$vib0)
+shapiro.test(data$viblow)
+shapiro.test(data$vibhigh)
+shapiro.test(data$touch)
+```
+
+```{r}
+#Wilcox test to check correlation between X1 and the rest of the variables
+wilcox.test(data$touch ~ data$light, exact = FALSE)
+wilcox.test(data$fall~data$light, exact = FALSE)
+wilcox.test(data$viblow~data$light, exact= FALSE)
+wilcox.test(data$vibhigh~data$light, exact=FALSE)
+```
+
+```{r}
+#Krustal test
+kruskal.test(list(data$vib0,data$viblow,data$vibhigh))
+#If the p-value is significant we shall apply Dunn's test - vibrations are different between each other
+library(dunn.test)
+dunn.test(list(na.omit(data$vib0),na.omit(data$viblow),na.omit(data$vibhigh))) 
+```
+
+```{r}
+#Spearman's Test rank correlation
+cor.test(data$height, data$fall, method = "spearman") 
+```
+
+```{r}
+fallight <- glm(fall ~ light + height, family = Gamma(link = "inverse"), data = data)
+summary(fallight) 
+```
+
+# Discussion (4/20)
+
+The data leads us to believe that woodlice take more time to recover when previously exposed to light in the touch and fall tests, which matches our first H0. In the vibration tests, however, light made no clear difference, which the statistical tests also confirm. Our other two H0 were not supported: low and high vibration did not clearly differ, and drop height did not change the recovery time. Going deeper into each variable, light had the biggest effect, as we expected. This is corroborated by studies made on the photosensitivity of woodlice [@warburg1968]: the more stressed a woodlouse is, the longer it stays curled up to protect itself, as shown in the touch test. In the vibration tests, light made no difference and both vibrations gave similar times, which we did not expect. A possible reason is that shaking the box is such a strong stimulus [@matsuno2012] that it scared the animals with or without light, and many reached the 120s limit. Another possible reason is habituation: woodlice from urban habitats have been shown to respond less to vibration than the rural ones [@houghtaling2006], and our animals were caught close to frequently used roads. It’s also important to add that this test revealed a limitation, since “low” and “high” vibrations were not measured values and thus hardly reproducible. Finally, in the fall test, light had the expected effect, with woodlice staying curled up for longer after being in the light. However, drop height did not change the recovery time, which we did not expect. This is probably due to the low interval between tested heights compared to woodlice durability, as such, a bolder approach when deciding the heights was needed and constitutes a limitation of the project.
+
+## Answering the question (1/20)
+
+In the end, our data contained relevant information to answer the question, but only one of our predictions was supported. Our hypothesis of light being a main contributor to recovery time was proven right to an extent: light-exposed woodlice stayed curled up longer in the touch and fall tests, but not in the vibration tests. Our predictions on vibration and drop height fell short of reality: low and high vibration did not differ significantly, and drop height was not associated with increased recovery time. When comparing our work with known literature, the light effect agrees with the idea that more stressed individuals stay curled up longer [@tuf2015]. However, we fell short on addressing other important factors, such as humidity levels [@coulter2023], size, sex and presence of other individuals, which may play a bigger role on recovery time than we thought. Even so, the results line up with the current understanding of woodlice physiology and behaviour and give us grounds for further expansion on this theme. Furthermore, we learned how scientific experiments are planned and executed, and how to properly analyse data in RStudio, which will be important for our future as biologists.
+
+## If repeating the work (1/20)
+
+Looking back, there are a few ways we could have reduced experimental errors and made our method more consistent. For starters, size and sex were not taken into consideration. Bigger woodlice were favoured because they were easier to catch and observe, and we had no means to determine sex by morphology alone. This could matter, since behaviour inside the boxes may change with the number of males or females, possibly leading to warped results. Moreover, each animal did the tests in the same order (fall, touch, low vibration, high vibration), so the last tests may have higher times because the animals were already stressed. Changing the order for each animal would solve this and add an extra element of randomness to our work. We also used a 120 s limit and many animals reached it, which suggests they were more stressed than we anticipated, so a longer limit would be more informative. The drop heights were too close to each other and the vibration levels were not measured, so a wider range of heights and a standardized vibration would make the work more reproducible. A wider sample size, caught from more diverse areas, would also increase reliability and show how the environment of origin may affect performance in the tests. With our results, new questions arose. For example, what if the woodlice were left in a box with other woodlice, alone, or with animals of other species: how would that influence conglobation duration? Another idea would be to expand the touch test to various species, to see if the woodlice react differently to different organisms, perhaps their predators? There are certainly grounds for future studies on this topic beyond what we were able to address in this project.
+
+# Data collection
+
+```{r}
+library(imager)
+
+im1 <- load.image("fotofall1.jpeg")
+im2 <- load.image("fototouch.jpeg")
+im3 <- load.image("fotolowvib.jpeg")
+im4 <- load.image("fotohighvib.jpeg")
+
+par(mfrow = c(2, 2), mar = c(1, 1, 2, 1), cex = 0.85)
+plot(im1, axes = FALSE, main = "The height fall")
+plot(im2, axes = FALSE, main = "Touch Test")
+plot(im3, axes = FALSE, main = "Low vibration test")
+plot(im4, axes = FALSE, main = "High vibration test")
+par(mfrow = c(1, 1), mar = c(5.1, 4.1, 4.1, 2.1), cex = 0.85)
+```
+
+# References (1/20)
+
+::: {#refs}
+:::
